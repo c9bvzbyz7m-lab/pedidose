@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PediDose VN" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>PediDose VN - Tính Liều Nhi Khoa</title>
+  <style>
+    /* =====================================================================
+       RESET & DESIGN TOKENS (100% OFFLINE, MOBILE-FIRST 375px-480px)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --teal-950: #042f2e;
+      --teal-900: #134e4a;
+      --teal-800: #115e59;
+      --teal-700: #0f766e;
+      --teal-600: #0d9488;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+
+      --amber-700: #b45309;
+      --amber-200: #fde68a;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --red-700: #b91c1c;
+      --red-600: #dc2626;
+      --red-200: #fecaca;
+      --red-100: #fee2e2;
+      --red-50: #fef2f2;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+
+      --bg-page: #e6f4f1;
+      --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --radius-card: 16px;
+      --radius-input: 12px;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--slate-900);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* =====================================================================
+       APP SHELL
+       ===================================================================== */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--slate-50);
+      box-shadow: 0 0 28px rgba(15, 23, 42, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =====================================================================
+       COMPACT STICKY HEADER (FITS 375px WITHOUT CLIPPING)
+       ===================================================================== */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, var(--teal-700) 0%, var(--teal-800) 100%);
+      color: #ffffff;
+      padding: max(8px, env(safe-area-inset-top)) 10px 9px;
+      box-shadow: 0 3px 12px rgba(4, 47, 46, 0.22);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .brand-pill {
+      font-size: 9px;
+      font-weight: 800;
+      background: #34d399;
+      color: var(--teal-950);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .brand-sub {
+      font-size: 9.5px;
+      color: var(--teal-100);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.92;
+    }
+
+    .weight-pill {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(4, 47, 46, 0.65);
+      border: 1.5px solid rgba(110, 231, 183, 0.5);
+      border-radius: 10px;
+      padding: 3px 7px;
+      flex-shrink: 0;
+    }
+
+    .weight-pill label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--teal-100);
+      white-space: nowrap;
+    }
+
+    .weight-pill input {
+      width: 44px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: right;
+      outline: none;
+      padding: 0;
+    }
+
+    .weight-pill span {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #6ee7b7;
+    }
+
+    .header-metrics {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 9px;
+      padding: 3px 6px;
+      color: #ffffff;
+      flex-shrink: 0;
+      min-width: 68px;
+      line-height: 1.25;
+    }
+
+    .header-metrics:active {
+      transform: scale(0.96);
+    }
+
+    .metric-bsa {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    .metric-egfr {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #f0fdfa;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       MAIN SCROLLING AREA & TAB PANELS
+       ===================================================================== */
+    .main-container {
+      flex: 1;
+      padding: 12px 12px 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-teal-soft {
+      background: var(--teal-50);
+      border: 1px solid var(--emerald-100);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--teal-800);
+    }
+
+    .label-sm {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-600);
+      margin-bottom: 4px;
+    }
+
+    /* Form Controls: 16px prevents iOS Safari auto-zoom */
+    .input, .select {
+      width: 100%;
+      min-height: 44px;
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-300);
+      border-radius: var(--radius-input);
+      padding: 8px 11px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--slate-900);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--teal-600);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    .input.input-error {
+      border-color: var(--red-600);
+      background: var(--red-50);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+    .col-8 { grid-column: span 8; }
+
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .text-right { text-align: right; }
+    .hidden { display: none !important; }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+    .badge-teal { background: var(--teal-100); color: var(--teal-900); }
+    .badge-green { background: var(--emerald-100); color: var(--emerald-700); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-700); }
+    .badge-red { background: var(--red-100); color: var(--red-700); }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      min-height: 36px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--slate-600);
+      padding: 4px 6px;
+    }
+    .seg-btn.active {
+      background: var(--teal-700);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 118, 110, 0.25);
+    }
+
+    /* Buttons & Chips */
+    .btn-sm-outline {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--teal-50);
+      color: var(--teal-800);
+      border: 1px solid rgba(15, 118, 110, 0.3);
+      white-space: nowrap;
+    }
+    .btn-sm-outline:active { transform: scale(0.97); }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      background: var(--teal-700);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+    }
+    .btn-primary:active { transform: scale(0.98); background: var(--teal-800); }
+
+    .btn-copy {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+    .btn-copy:active { transform: scale(0.98); background: var(--emerald-600); }
+
+    .freq-btn {
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+    .freq-btn small { font-size: 9.5px; opacity: 0.78; font-weight: 600; }
+    .freq-btn.active {
+      background: var(--teal-700);
+      border-color: var(--teal-700);
+      color: #ffffff;
+    }
+
+    .frac-chips {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .frac-chip {
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-800);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .frac-chip.active {
+      background: var(--teal-700);
+      border-color: var(--teal-700);
+      color: #ffffff;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      color: var(--slate-700);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chip-btn.active {
+      background: var(--teal-700);
+      border-color: var(--teal-700);
+      color: #ffffff;
+    }
+
+    /* Summary & Result Boxes */
+    .summary-hero {
+      background: linear-gradient(145deg, var(--teal-700), var(--teal-950));
+      color: #ffffff;
+      border-radius: 15px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding-bottom: 8px;
+    }
+    .summary-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--teal-100);
+      font-weight: 700;
+    }
+    .summary-val-lg { font-size: 25px; font-weight: 800; line-height: 1.1; }
+    .summary-val-md { font-size: 16px; font-weight: 800; color: #6ee7b7; }
+
+    .opt-box {
+      background: #ffffff;
+      color: var(--slate-900);
+      border: 1.5px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .instruction-box {
+      background: var(--teal-50);
+      border: 1.5px solid #99f6e4;
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--teal-950);
+      margin-top: 10px;
+    }
+
+    .alert-box {
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .alert-red {
+      background: var(--red-50);
+      border: 1.5px solid var(--red-200);
+      color: var(--red-700);
+    }
+    .alert-amber {
+      background: var(--amber-50);
+      border: 1.5px solid var(--amber-200);
+      color: var(--amber-700);
+    }
+    .alert-green {
+      background: var(--emerald-50);
+      border: 1.5px solid #6ee7b7;
+      color: var(--emerald-700);
+    }
+
+    .error-pill {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--slate-200);
+      background: var(--slate-50);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+    }
+    .error-pill small { font-size: 10px; font-weight: 700; color: var(--slate-500); }
+    .error-pill strong { font-size: 15px; font-weight: 800; }
+
+    .titrate-btn {
+      min-height: 40px;
+      border-radius: 10px;
+      background: var(--slate-100);
+      border: 1.5px solid var(--slate-200);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--slate-800);
+    }
+    .titrate-btn:active { background: var(--teal-100); border-color: var(--teal-600); }
+
+    .lib-item {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--slate-500);
+      padding: 4px 8px 8px;
+      line-height: 1.4;
+    }
+
+    /* =====================================================================
+       FIXED BOTTOM NAVIGATION (HIGH Z-INDEX, GUARANTEED TAPPABLE)
+       ===================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      pointer-events: auto;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1px solid var(--slate-200);
+      padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-btn {
+      min-height: 52px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--slate-500);
+      font-size: 10.5px;
+      font-weight: 700;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--teal-50);
+      color: var(--teal-700);
+      font-weight: 800;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.24);
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10001;
+      background: var(--slate-900);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="sticky-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 17a2 2 0 001.7 3h10.2a2 2 0 001.7-3L14 8.5V3" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">PediDose <span class="brand-pill">VN</span></div>
+            <div class="brand-sub">Nhi khoa Lâm sàng</div>
+          </div>
+        </div>
+
+        <div class="weight-pill">
+          <label for="global-weight">Cân nặng:</label>
+          <input id="global-weight" type="number" inputmode="decimal" step="0.1" min="0.2" max="150" value="4" />
+          <span>kg</span>
+        </div>
+
+        <button type="button" id="header-metrics-btn" class="header-metrics" title="Mở BSA & eGFR">
+          <span id="header-bsa" class="metric-bsa">BSA: -- m²</span>
+          <span id="header-egfr" class="metric-egfr">eGFR: --</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-container">
+      <!-- ==================== TAB 1: THUỐC UỐNG ==================== -->
+      <section id="panel-oral" class="tab-panel active" aria-label="Thuốc uống">
+        <div class="card card-teal-soft">
+          <div class="card-header" style="margin-bottom:6px;">
+            <span class="card-title">Thuốc uống mẫu / Kho đã lưu</span>
+            <button type="button" id="oral-save-btn" class="btn-sm-outline">+ Lưu vào kho</button>
+          </div>
+          <select id="oral-preset" class="select"></select>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">1. Chỉ định liều &amp; số cữ</span>
+            <span id="oral-drug-badge" class="badge badge-teal">Paracetamol</span>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-5">
+              <label class="label-sm" for="oral-dose">Liều chỉ định</label>
+              <input id="oral-dose" type="number" inputmode="decimal" step="any" value="15" class="input" />
+            </div>
+            <div class="col-7">
+              <label class="label-sm" for="oral-unit">Đơn vị liều</label>
+              <select id="oral-unit" class="select">
+                <option value="mg_kg_dose">mg/kg/lần</option>
+                <option value="mg_kg_day">mg/kg/ngày</option>
+                <option value="mg_m2_day">mg/m²/ngày</option>
+                <option value="mg_dose">mg/lần (cố định)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="label-sm">Số cữ trong ngày</label>
+            <div class="grid-4" id="oral-freq-group">
+              <button type="button" class="freq-btn" data-freq="1">1 cữ<small>q24h</small></button>
+              <button type="button" class="freq-btn" data-freq="2">2 cữ<small>q12h</small></button>
+              <button type="button" class="freq-btn" data-freq="3">3 cữ<small>q8h</small></button>
+              <button type="button" class="freq-btn active" data-freq="4">4 cữ<small>q6h</small></button>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-3">
+            <div>
+              <label class="label-sm" for="oral-max-single">Trần / lần (mg)</label>
+              <input id="oral-max-single" type="number" inputmode="decimal" step="any" placeholder="Tùy chọn" class="input" />
+            </div>
+            <div>
+              <label class="label-sm" for="oral-max-daily">Trần / ngày (mg)</label>
+              <input id="oral-max-daily" type="number" inputmode="decimal" step="any" placeholder="Tùy chọn" class="input" />
+            </div>
+          </div>
+
+          <div id="oral-max-alert" class="alert-box alert-red hidden"></div>
+        </div>
+
+        <div class="summary-hero">
+          <div class="summary-top">
+            <div>
+              <div class="summary-label">Liều mỗi cữ</div>
+              <div id="oral-res-single" class="summary-val-lg">60 mg</div>
+            </div>
+            <div class="text-right">
+              <div class="summary-label">Tổng liều ngày</div>
+              <div id="oral-res-daily" class="summary-val-md">240 mg/ngày</div>
+            </div>
+          </div>
+          <div id="oral-res-formula" style="font-size:11.5px; color:var(--teal-100);">4 kg × 15 mg/kg/lần = 60 mg/cữ</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">2. Quy đổi chế phẩm thực tế</span>
+          </div>
+          <div class="segmented">
+            <button type="button" id="oral-form-liquid-btn" class="seg-btn active">Dạng lỏng (sirô/hỗn dịch)</button>
+            <button type="button" id="oral-form-tablet-btn" class="seg-btn">Dạng viên</button>
+          </div>
+
+          <!-- Dạng lỏng -->
+          <div id="oral-liquid-box" class="mt-3">
+            <div class="grid-12" style="align-items:end;">
+              <div class="col-5">
+                <label class="label-sm" for="oral-liq-mg">Hàm lượng (mg)</label>
+                <input id="oral-liq-mg" type="number" inputmode="decimal" step="any" value="120" class="input" />
+              </div>
+              <div style="grid-column:span 2; text-align:center; font-weight:800; color:var(--slate-400); padding-bottom:10px;">/</div>
+              <div class="col-5">
+                <label class="label-sm" for="oral-liq-ml">Thể tích (mL)</label>
+                <input id="oral-liq-ml" type="number" inputmode="decimal" step="any" value="5" class="input" />
+              </div>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" data-liq="120,5">120mg/5mL</button>
+              <button type="button" class="chip-btn" data-liq="250,5">250mg/5mL</button>
+              <button type="button" class="chip-btn" data-liq="100,5">100mg/5mL</button>
+              <button type="button" class="chip-btn" data-liq="400,10">400mg/10mL</button>
+            </div>
+            <div id="oral-liq-result" class="instruction-box"></div>
+          </div>
+
+          <!-- Dạng viên -->
+          <div id="oral-tablet-box" class="hidden mt-3">
+            <label class="label-sm" for="oral-tab-mg">Hàm lượng 1 viên (mg/viên)</label>
+            <input id="oral-tab-mg" type="number" inputmode="decimal" step="any" value="40" class="input" />
+            <div class="chip-row">
+              <button type="button" class="chip-btn" data-tab="5">5 mg</button>
+              <button type="button" class="chip-btn" data-tab="25">25 mg</button>
+              <button type="button" class="chip-btn" data-tab="40">40 mg</button>
+              <button type="button" class="chip-btn" data-tab="250">250 mg</button>
+              <button type="button" class="chip-btn" data-tab="500">500 mg</button>
+            </div>
+
+            <!-- Phương án 1: Bẻ viên làm tròn -->
+            <div class="opt-box mt-3">
+              <div class="flex-between">
+                <span class="badge badge-teal">Phương án 1: Bẻ viên làm tròn</span>
+                <span id="oral-opt1-err" class="badge badge-green">0%</span>
+              </div>
+              <div id="oral-opt1-title" style="font-size:18px; font-weight:800; margin-top:6px;">--</div>
+              <div id="oral-opt1-desc" style="font-size:12.5px; color:var(--slate-600); margin-top:2px;"></div>
+            </div>
+
+            <!-- Phương án 2: Pha nước chia liều (CLEAN & MINIMAL) -->
+            <div class="opt-box mt-3">
+              <div class="flex-between">
+                <span class="badge badge-green">Phương án 2: Pha nước chia liều</span>
+                <button type="button" id="oral-suggest-v-btn" class="btn-sm-outline">✨ Gợi ý V đẹp</button>
+              </div>
+              <div id="oral-suggest-cycle" class="text-right hidden" style="font-size:10.5px; font-weight:700; color:var(--teal-700); margin-top:4px;"></div>
+
+              <div class="mt-2">
+                <label class="label-sm" for="oral-frac-tabs">Số viên đem pha (hỗ trợ 1/4, 1/3, 1/2, 2/3, 1 1/4, 0,5...)</label>
+                <div class="grid-12">
+                  <div class="col-7">
+                    <input id="oral-frac-tabs" type="text" value="1/4" placeholder="VD: 1/4, 1/3, 1 1/4" class="input" />
+                  </div>
+                  <div class="col-5">
+                    <select id="oral-round-mode" class="select" style="font-size:14px; padding:6px 8px;">
+                      <option value="0.1">Tròn 0.1 mL</option>
+                      <option value="0.5">Tròn 0.5 mL</option>
+                      <option value="1">Số nguyên mL</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="frac-chips" id="oral-frac-chips">
+                  <button type="button" class="frac-chip active" data-frac="1/4">1/4</button>
+                  <button type="button" class="frac-chip" data-frac="1/3">1/3</button>
+                  <button type="button" class="frac-chip" data-frac="1/2">1/2</button>
+                  <button type="button" class="frac-chip" data-frac="2/3">2/3</button>
+                  <button type="button" class="frac-chip" data-frac="3/4">3/4</button>
+                  <button type="button" class="frac-chip" data-frac="1">1</button>
+                  <button type="button" class="frac-chip" data-frac="2">2</button>
+                </div>
+
+                <div id="oral-frac-error" class="alert-box alert-red hidden"></div>
+                <div id="oral-frac-info" style="font-size:12px; font-weight:700; color:var(--slate-700); margin-top:8px;">
+                  Đang pha: 1/4 viên (0,25 viên) = 10 mg thuốc
+                </div>
+
+                <div id="oral-frac-short-box" class="alert-box alert-amber hidden">
+                  <div id="oral-frac-short-text"></div>
+                  <button type="button" id="oral-auto-inc-btn" class="btn-sm-outline mt-2" style="background:#ffffff;">Tự tăng đủ liều</button>
+                </div>
+              </div>
+
+              <div class="grid-12 mt-3" style="align-items:end;">
+                <div class="col-7">
+                  <label class="label-sm" for="oral-water-ml">Thể tích nước pha (mL)</label>
+                  <input id="oral-water-ml" type="number" inputmode="decimal" step="any" min="0.5" value="5" class="input" />
+                </div>
+                <div class="col-5">
+                  <div class="error-pill">
+                    <small>Sai số làm tròn</small>
+                    <strong id="oral-opt2-err" style="color:var(--emerald-700);">+0%</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div id="oral-opt2-instruction" class="instruction-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="oral-copy-btn" class="btn-copy">📋 Copy y lệnh thuốc uống</button>
+      </section>
+
+      <!-- ==================== TAB 2: PHA TIÊM TRUYỀN ==================== -->
+      <section id="panel-iv" class="tab-panel" aria-label="Pha tiêm truyền">
+        <div class="card card-teal-soft">
+          <div class="card-header" style="margin-bottom:6px;">
+            <span class="card-title">Thuốc tiêm mẫu / Kho đã lưu</span>
+            <button type="button" id="iv-save-btn" class="btn-sm-outline">+ Lưu vào kho</button>
+          </div>
+          <select id="iv-preset" class="select"></select>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">1. Liều &amp; chế phẩm lọ / ống</span>
+            <span id="iv-drug-badge" class="badge badge-teal">Ceftriaxone</span>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-5">
+              <label class="label-sm" for="iv-dose">Liều chỉ định</label>
+              <input id="iv-dose" type="number" inputmode="decimal" step="any" value="50" class="input" />
+            </div>
+            <div class="col-7">
+              <label class="label-sm" for="iv-unit">Đơn vị liều</label>
+              <select id="iv-unit" class="select">
+                <option value="mg_kg_dose">mg/kg/lần</option>
+                <option value="mg_kg_day">mg/kg/ngày</option>
+                <option value="mg_dose">mg/lần</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="label-sm">Số cữ trong ngày</label>
+            <div class="grid-4" id="iv-freq-group">
+              <button type="button" class="freq-btn" data-ivfreq="1">1 cữ</button>
+              <button type="button" class="freq-btn active" data-ivfreq="2">2 cữ</button>
+              <button type="button" class="freq-btn" data-ivfreq="3">3 cữ</button>
+              <button type="button" class="freq-btn" data-ivfreq="4">4 cữ</button>
+            </div>
+          </div>
+
+          <div class="grid-12 mt-3" style="align-items:end;">
+            <div class="col-5">
+              <label class="label-sm" for="iv-stock-mg">Chế phẩm (mg/lọ)</label>
+              <input id="iv-stock-mg" type="number" inputmode="decimal" step="any" value="1000" class="input" />
+            </div>
+            <div style="grid-column:span 2; text-align:center; font-weight:800; color:var(--slate-400); padding-bottom:10px;">/</div>
+            <div class="col-5">
+              <label class="label-sm" for="iv-stock-ml">Thể tích (mL)</label>
+              <input id="iv-stock-ml" type="number" inputmode="decimal" step="any" value="10" class="input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">2. Pha loãng &amp; tốc độ truyền</span>
+            <select id="iv-solvent" class="select" style="width:auto; min-height:36px; font-size:14px; padding:4px 8px;">
+              <option value="NaCl 0,9%">NaCl 0,9%</option>
+              <option value="Glucose 5%">Glucose 5%</option>
+              <option value="Nước cất pha tiêm">Nước cất pha tiêm</option>
+            </select>
+          </div>
+
+          <div class="segmented">
+            <button type="button" id="iv-mode-total" class="seg-btn active">Tổng V sau pha (mL)</button>
+            <button type="button" id="iv-mode-add" class="seg-btn">Dung môi thêm vào (mL)</button>
+          </div>
+
+          <div class="grid-2 mt-3">
+            <div>
+              <label id="iv-dilute-label" class="label-sm" for="iv-dilute-ml">Tổng thể tích sau pha (mL)</label>
+              <input id="iv-dilute-ml" type="number" inputmode="decimal" step="any" value="20" class="input" />
+            </div>
+            <div>
+              <label class="label-sm" for="iv-max-conc">Nồng độ max (mg/mL)</label>
+              <input id="iv-max-conc" type="number" inputmode="decimal" step="any" value="40" placeholder="Tùy chọn" class="input" />
+            </div>
+          </div>
+
+          <div id="iv-conc-alert" class="alert-box alert-red hidden"></div>
+
+          <div class="grid-2 mt-3">
+            <div>
+              <label class="label-sm" for="iv-duration">Thời gian truyền (phút)</label>
+              <input id="iv-duration" type="number" inputmode="decimal" step="any" value="30" class="input" />
+            </div>
+            <div>
+              <label class="label-sm" for="iv-drop-factor">Bộ dây truyền</label>
+              <select id="iv-drop-factor" class="select">
+                <option value="20">20 giọt/mL</option>
+                <option value="60">60 giọt/mL</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-hero">
+          <div class="summary-top">
+            <div>
+              <div class="summary-label">Liều 1 cữ</div>
+              <div id="iv-res-dose" class="summary-val-lg">200 mg</div>
+            </div>
+            <div class="text-right">
+              <div class="summary-label">Nồng độ cuối</div>
+              <div id="iv-res-conc" class="summary-val-md">10 mg/mL</div>
+            </div>
+          </div>
+          <div class="grid-3" style="text-align:center;">
+            <div>
+              <div class="summary-label">Rút thuốc gốc</div>
+              <div id="iv-res-draw" style="font-size:17px; font-weight:800;">2 mL</div>
+            </div>
+            <div>
+              <div class="summary-label">Dung môi thêm</div>
+              <div id="iv-res-add" style="font-size:17px; font-weight:800;">18 mL</div>
+            </div>
+            <div>
+              <div class="summary-label">Tổng sau pha</div>
+              <div id="iv-res-total" style="font-size:17px; font-weight:800;">20 mL</div>
+            </div>
+          </div>
+          <div class="opt-box flex-between">
+            <div>
+              <div style="font-size:11px; font-weight:700; color:var(--slate-500);">Tốc độ nhỏ giọt</div>
+              <div id="iv-res-drops" style="font-size:16px; font-weight:800; color:var(--teal-800);">13 giọt/phút</div>
+            </div>
+            <div class="text-right">
+              <div style="font-size:11px; font-weight:700; color:var(--slate-500);">Máy truyền / BTĐ</div>
+              <div id="iv-res-rate" style="font-size:20px; font-weight:800; color:var(--teal-800);">40 mL/giờ</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="iv-copy-btn" class="btn-copy">📋 Copy y lệnh pha tiêm truyền</button>
+      </section>
+
+      <!-- ==================== TAB 3: BƠM TIÊM ĐIỆN ==================== -->
+      <section id="panel-infusion" class="tab-panel" aria-label="Bơm tiêm điện">
+        <div class="card card-teal-soft">
+          <div class="card-header" style="margin-bottom:6px;">
+            <span class="card-title">Mẫu thuốc bơm tiêm điện</span>
+            <button type="button" id="inf-save-btn" class="btn-sm-outline">+ Lưu vào kho</button>
+          </div>
+          <select id="inf-preset" class="select"></select>
+        </div>
+
+        <div class="card">
+          <div class="segmented">
+            <button type="button" id="inf-mode-d2r" class="seg-btn active">DOSE → RATE</button>
+            <button type="button" id="inf-mode-r2d" class="seg-btn">RATE → DOSE</button>
+          </div>
+
+          <div class="grid-12 mt-3">
+            <div class="col-5">
+              <label class="label-sm" for="inf-syringe">Cỡ xi-lanh (mL)</label>
+              <input id="inf-syringe" type="number" inputmode="decimal" step="any" value="50" class="input" />
+            </div>
+            <div class="col-7">
+              <label class="label-sm">Chọn nhanh</label>
+              <div class="grid-2">
+                <button type="button" class="chip-btn" data-syr="20" style="min-height:44px;">20 mL</button>
+                <button type="button" class="chip-btn" data-syr="50" style="min-height:44px;">50 mL</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-12 mt-3">
+            <div class="col-7">
+              <label class="label-sm" for="inf-total-drug">Tổng thuốc pha trong xi-lanh</label>
+              <input id="inf-total-drug" type="number" inputmode="decimal" step="any" value="60" class="input" />
+            </div>
+            <div class="col-5">
+              <label class="label-sm" for="inf-drug-unit">Đơn vị</label>
+              <select id="inf-drug-unit" class="select">
+                <option value="mg">mg</option>
+                <option value="mcg">mcg</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-12 mt-3">
+            <div class="col-7">
+              <label class="label-sm" for="inf-stock-conc">Nồng độ ống gốc</label>
+              <input id="inf-stock-conc" type="number" inputmode="decimal" step="any" value="40" class="input" />
+            </div>
+            <div class="col-5">
+              <label class="label-sm" for="inf-stock-unit">Đơn vị gốc</label>
+              <select id="inf-stock-unit" class="select">
+                <option value="mg_ml">mg/mL</option>
+                <option value="mcg_ml">mcg/mL</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="inf-prep-info" class="instruction-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="grid-12">
+            <div class="col-5" id="inf-dose-wrap">
+              <label class="label-sm" for="inf-dose">Liều mục tiêu</label>
+              <input id="inf-dose" type="number" inputmode="decimal" step="any" value="5" class="input" />
+            </div>
+            <div class="col-5 hidden" id="inf-rate-wrap">
+              <label class="label-sm" for="inf-rate">Tốc độ (mL/giờ)</label>
+              <input id="inf-rate" type="number" inputmode="decimal" step="any" value="1" class="input" />
+            </div>
+            <div class="col-7">
+              <label class="label-sm" for="inf-dose-unit">Đơn vị liều</label>
+              <select id="inf-dose-unit" class="select">
+                <option value="mcg_kg_min">mcg/kg/phút</option>
+                <option value="mcg_kg_hr">mcg/kg/giờ</option>
+                <option value="mg_kg_hr">mg/kg/giờ</option>
+                <option value="mg_kg_min">mg/kg/phút</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4 mt-3">
+            <button type="button" class="titrate-btn" data-step="-0.5">-0.5</button>
+            <button type="button" class="titrate-btn" data-step="-0.1">-0.1</button>
+            <button type="button" class="titrate-btn" data-step="0.1">+0.1</button>
+            <button type="button" class="titrate-btn" data-step="0.5">+0.5</button>
+          </div>
+        </div>
+
+        <div class="summary-hero" style="text-align:center;">
+          <div id="inf-res-label" class="summary-label">Tốc độ bơm tiêm điện</div>
+          <div>
+            <span id="inf-res-main" style="font-size:34px; font-weight:800; color:#6ee7b7;">1.00</span>
+            <span id="inf-res-unit" style="font-size:15px; font-weight:700; color:var(--teal-100);"> mL/giờ</span>
+          </div>
+          <div id="inf-res-conc" style="font-size:12px; color:var(--teal-100);">Nồng độ cuối: 1200 mcg/mL</div>
+        </div>
+
+        <button type="button" id="inf-copy-btn" class="btn-copy">📋 Copy y lệnh bơm tiêm điện</button>
+      </section>
+
+      <!-- ==================== TAB 4: BSA, eGFR & KHO THUỐC ==================== -->
+      <section id="panel-tools" class="tab-panel" aria-label="BSA, eGFR và kho thuốc">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">1. Chỉ số chiều cao &amp; Creatinine</span>
+            <div class="segmented" style="width:144px;">
+              <button type="button" id="scr-unit-umol" class="seg-btn active" style="min-height:30px; font-size:11px;">µmol/L</button>
+              <button type="button" id="scr-unit-mgdl" class="seg-btn" style="min-height:30px; font-size:11px;">mg/dL</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="label-sm" for="tools-height">Chiều cao (cm)</label>
+              <input id="tools-height" type="number" inputmode="decimal" step="0.5" value="55" class="input" />
+            </div>
+            <div>
+              <label class="label-sm" for="tools-scr">Creatinine (SCr)</label>
+              <input id="tools-scr" type="number" inputmode="decimal" step="any" placeholder="VD: 35" class="input" />
+            </div>
+          </div>
+          <div id="tools-scr-hint" style="font-size:11.5px; color:var(--slate-500); margin-top:6px;">
+            Hệ số chuyển đổi: mg/dL = µmol/L ÷ 88.4
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-teal-soft">
+            <div class="card-title">BSA Mosteller</div>
+            <div id="bsa-mosteller" style="font-size:22px; font-weight:800; color:var(--teal-900); margin-top:4px;">-- m²</div>
+            <div style="font-size:10.5px; color:var(--slate-500); margin-top:2px;">√(H × W / 3600)</div>
+          </div>
+          <div class="card">
+            <div class="card-title">BSA Haycock</div>
+            <div id="bsa-haycock" style="font-size:22px; font-weight:800; color:var(--slate-900); margin-top:4px;">-- m²</div>
+            <div style="font-size:10.5px; color:var(--slate-500); margin-top:2px;">0.024265·H^0.3964·W^0.5378</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">2. eGFR (Bedside Schwartz)</span>
+            <span id="egfr-stage" class="badge badge-teal">Chưa đủ dữ liệu</span>
+          </div>
+          <div id="egfr-value" style="font-size:26px; font-weight:800; color:var(--teal-900);">-- <span style="font-size:12px; font-weight:700; color:var(--slate-500);">mL/phút/1.73m²</span></div>
+          <div id="egfr-note" style="font-size:12px; color:var(--slate-600); margin-top:4px;">
+            Nhập chiều cao và Creatinine huyết thanh để tính eGFR.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">3. Kho thuốc cá nhân</span>
+            <button type="button" id="lib-reset-btn" class="btn-sm-outline">Khôi phục mẫu</button>
+          </div>
+          <div id="lib-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        Công cụ hỗ trợ tính toán — luôn đối chiếu y lệnh và phác đồ chuyên môn trước khi dùng cho bệnh nhi.
+      </footer>
+    </main>
+
+    <!-- ==================== FIXED 4-TAB BOTTOM NAV ==================== -->
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button type="button" class="nav-btn active" data-tab="oral">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Thuốc uống</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="iv">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 17a2 2 0 001.7 3h10.2a2 2 0 001.7-3L14 8.5V3" />
+        </svg>
+        <span>Pha tiêm</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="infusion">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <span>Bơm tiêm điện</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tools">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span>BSA &amp; eGFR</span>
+      </button>
+    </nav>
+
+    <!-- ==================== SAVE MODAL ==================== -->
+    <div id="save-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="flex-between">
+          <strong style="font-size:15px;">Lưu thuốc vào kho cá nhân</strong>
+          <button type="button" id="save-modal-close" style="width:32px; height:32px; border-radius:50%; background:var(--slate-100); font-weight:800;">✕</button>
+        </div>
+        <div class="mt-3">
+          <label class="label-sm" for="save-name-input">Tên thuốc &amp; hàm lượng</label>
+          <input id="save-name-input" type="text" class="input" placeholder="VD: Paracetamol 120mg/5mL" />
+        </div>
+        <div class="grid-2 mt-3">
+          <button type="button" id="save-modal-cancel" class="chip-btn" style="min-height:42px;">Hủy</button>
+          <button type="button" id="save-modal-confirm" class="btn-primary" style="min-height:42px;">Lưu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'pedidose_vn_library_v3';
+
+      var DEFAULT_ORAL = [
+        { id: 'o_para', cat: 'oral', name: 'Paracetamol sirô 120mg/5mL', dose: 15, unit: 'mg_kg_dose', freq: 4, maxSingle: 1000, maxDaily: 4000, form: 'liquid', liqMg: 120, liqMl: 5, tabMg: 500, frac: '1/4' },
+        { id: 'o_amox', cat: 'oral', name: 'Amoxicillin 250mg/5mL', dose: 45, unit: 'mg_kg_day', freq: 2, maxSingle: 1000, maxDaily: 3000, form: 'liquid', liqMg: 250, liqMl: 5, tabMg: 500, frac: '1/2' },
+        { id: 'o_cefix', cat: 'oral', name: 'Cefixime 100mg/5mL', dose: 8, unit: 'mg_kg_day', freq: 2, maxSingle: 200, maxDaily: 400, form: 'liquid', liqMg: 100, liqMl: 5, tabMg: 200, frac: '1/4' },
+        { id: 'o_pred', cat: 'oral', name: 'Prednisolone viên 5mg', dose: 1, unit: 'mg_kg_day', freq: 2, maxSingle: 40, maxDaily: 60, form: 'tablet', liqMg: 15, liqMl: 5, tabMg: 5, frac: '1/2' },
+        { id: 'o_enal', cat: 'oral', name: 'Enalapril viên 5mg', dose: 0.1, unit: 'mg_kg_day', freq: 1, maxSingle: 20, maxDaily: 40, form: 'tablet', liqMg: 5, liqMl: 5, tabMg: 5, frac: '1/4' }
+      ];
+
+      var DEFAULT_IV = [
+        { id: 'i_ceft', cat: 'iv', name: 'Ceftriaxone 1000mg/10mL', dose: 50, unit: 'mg_kg_dose', freq: 2, stockMg: 1000, stockMl: 10, solvent: 'NaCl 0,9%', mode: 'total', diluteMl: 20, maxConc: 40, duration: 30, dropFactor: 20 },
+        { id: 'i_vanco', cat: 'iv', name: 'Vancomycin 500mg/10mL', dose: 15, unit: 'mg_kg_dose', freq: 4, stockMg: 500, stockMl: 10, solvent: 'NaCl 0,9%', mode: 'total', diluteMl: 50, maxConc: 5, duration: 60, dropFactor: 60 },
+        { id: 'i_mero', cat: 'iv', name: 'Meropenem 500mg/10mL', dose: 20, unit: 'mg_kg_dose', freq: 3, stockMg: 500, stockMl: 10, solvent: 'NaCl 0,9%', mode: 'total', diluteMl: 20, maxConc: 50, duration: 30, dropFactor: 20 },
+        { id: 'i_cefo', cat: 'iv', name: 'Cefotaxime 1000mg/10mL', dose: 50, unit: 'mg_kg_dose', freq: 3, stockMg: 1000, stockMl: 10, solvent: 'NaCl 0,9%', mode: 'add', diluteMl: 10, maxConc: 100, duration: 30, dropFactor: 20 },
+        { id: 'i_genta', cat: 'iv', name: 'Gentamicin 80mg/2mL', dose: 5, unit: 'mg_kg_dose', freq: 1, stockMg: 80, stockMl: 2, solvent: 'NaCl 0,9%', mode: 'total', diluteMl: 20, maxConc: 10, duration: 30, dropFactor: 60 }
+      ];
+
+      var DEFAULT_INF = [
+        { id: 'f_dopa', cat: 'infusion', name: 'Dopamin (60mg/50mL)', syringe: 50, totalDrug: 60, drugUnit: 'mg', stockConc: 40, stockUnit: 'mg_ml', dose: 5, doseUnit: 'mcg_kg_min' },
+        { id: 'f_dobu', cat: 'infusion', name: 'Dobutamin (60mg/50mL)', syringe: 50, totalDrug: 60, drugUnit: 'mg', stockConc: 12.5, stockUnit: 'mg_ml', dose: 5, doseUnit: 'mcg_kg_min' },
+        { id: 'f_adre', cat: 'infusion', name: 'Adrenalin (1mg/50mL)', syringe: 50, totalDrug: 1, drugUnit: 'mg', stockConc: 1, stockUnit: 'mg_ml', dose: 0.05, doseUnit: 'mcg_kg_min' },
+        { id: 'f_norad', cat: 'infusion', name: 'Noradrenalin (2mg/50mL)', syringe: 50, totalDrug: 2, drugUnit: 'mg', stockConc: 1, stockUnit: 'mg_ml', dose: 0.1, doseUnit: 'mcg_kg_min' },
+        { id: 'f_mida', cat: 'infusion', name: 'Midazolam (50mg/50mL)', syringe: 50, totalDrug: 50, drugUnit: 'mg', stockConc: 5, stockUnit: 'mg_ml', dose: 0.1, doseUnit: 'mg_kg_hr' },
+        { id: 'f_fenta', cat: 'infusion', name: 'Fentanyl (100mcg/50mL)', syringe: 50, totalDrug: 100, drugUnit: 'mcg', stockConc: 50, stockUnit: 'mcg_ml', dose: 1, doseUnit: 'mcg_kg_hr' }
+      ];
+
+      var state = {
+        oralFreq: 4,
+        oralForm: 'liquid',
+        oralSingleMg: 0,
+        ivFreq: 2,
+        ivMode: 'total',
+        infMode: 'd2r',
+        scrUnit: 'umol',
+        saveCat: 'oral',
+        lastOralOrder: '',
+        lastIvOrder: '',
+        lastInfOrder: '',
+        vSuggestList: [],
+        vSuggestIdx: -1
+      };
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function safeNum(val, fallback) {
+        var s = String(val === undefined || val === null ? '' : val).replace(',', '.').trim();
+        var n = parseFloat(s);
+        return (isFinite(n) && n >= 0) ? n : (fallback || 0);
+      }
+
+      function fmt(n, dec) {
+        if (!isFinite(n)) return '0';
+        var d = (typeof dec === 'number') ? dec : 2;
+        var p = Math.pow(10, d);
+        return (Math.round(n * p) / p).toString();
+      }
+
+      function fmtVn(n, dec) {
+        return fmt(n, dec).replace('.', ',');
+      }
+
+      function showToast(msg) {
+        try {
+          var t = byId('toast');
+          if (!t) return;
+          t.textContent = msg;
+          t.classList.add('show');
+          clearTimeout(state._toastTimer);
+          state._toastTimer = setTimeout(function () {
+            t.classList.remove('show');
+          }, 2200);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function copyText(text) {
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast('✓ Đã sao chép y lệnh!');
+            }).catch(function () {
+              fallbackCopy(text);
+            });
+          } else {
+            fallbackCopy(text);
+          }
+        } catch (err) {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('✓ Đã sao chép y lệnh!');
+        } catch (err) {
+          console.error(err);
+          showToast('Không thể sao chép tự động');
+        }
+      }
+
+      /* =================================================================
+         TAB SWITCHING — COMPLETELY DECOUPLED & REGISTERED FIRST
+         ================================================================= */
+      function switchTab(tabName) {
+        try {
+          var panels = document.querySelectorAll('.tab-panel');
+          for (var i = 0; i < panels.length; i++) {
+            panels[i].classList.remove('active');
+          }
+          var target = byId('panel-' + tabName);
+          if (target) target.classList.add('active');
+
+          var btns = document.querySelectorAll('.nav-btn');
+          for (var j = 0; j < btns.length; j++) {
+            if (btns[j].getAttribute('data-tab') === tabName) {
+              btns[j].classList.add('active');
+            } else {
+              btns[j].classList.remove('active');
+            }
+          }
+          window.scrollTo(0, 0);
+        } catch (err) {
+          console.error('switchTab error:', err);
+        }
+      }
+
+      function bindTabNavigation() {
+        var btns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < btns.length; i++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              var tab = btn.getAttribute('data-tab');
+              if (tab) switchTab(tab);
+            });
+          })(btns[i]);
+        }
+        var headerMetricsBtn = byId('header-metrics-btn');
+        if (headerMetricsBtn) {
+          headerMetricsBtn.addEventListener('click', function () {
+            switchTab('tools');
+          });
+        }
+      }
+
+      /* =================================================================
+         SAFE LOCAL STORAGE
+         ================================================================= */
+      function getSavedLibrary() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error('localStorage read error:', err);
+          return [];
+        }
+      }
+
+      function setSavedLibrary(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.error('localStorage write error:', err);
+        }
+      }
+
+      function getWeight() {
+        var el = byId('global-weight');
+        return el ? safeNum(el.value, 0) : 0;
+      }
+
+      function getBsaMosteller() {
+        var w = getWeight();
+        var hEl = byId('tools-height');
+        var h = hEl ? safeNum(hEl.value, 0) : 0;
+        if (w <= 0 || h <= 0) return 0;
+        return Math.sqrt((h * w) / 3600);
+      }
+
+      /* =================================================================
+         FRACTION PARSER FOR ORAL TABLET DISSOLUTION
+         Supports: "1/4", "1/3", "2/3", "1 1/4", "1+1/2", "0,25", "0.5", "2"
+         ================================================================= */
+      function parseFractionInput(raw) {
+        var s = String(raw || '').trim().replace(/,/g, '.').replace(/\s+/g, ' ');
+        if (!s) return { ok: false, error: 'Vui lòng nhập số viên đem pha.' };
+
+        // Mixed number: "1 1/4" or "1+1/2"
+        var mMixed = s.match(/^(\d+(?:\.\d+)?)\s*(?:\+|\s)\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+        if (mMixed) {
+          var w = parseFloat(mMixed[1]);
+          var n = parseFloat(mMixed[2]);
+          var d = parseFloat(mMixed[3]);
+          if (d === 0) return { ok: false, error: 'Mẫu số không được bằng 0.' };
+          var valM = w + (n / d);
+          if (!isFinite(valM) || valM <= 0) return { ok: false, error: 'Số viên phải lớn hơn 0.' };
+          return { ok: true, value: valM, display: mMixed[1] + ' ' + mMixed[2] + '/' + mMixed[3], isFrac: true };
+        }
+
+        // Simple fraction: "1/4"
+        var mFrac = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+        if (mFrac) {
+          var num = parseFloat(mFrac[1]);
+          var den = parseFloat(mFrac[2]);
+          if (den === 0) return { ok: false, error: 'Mẫu số không được bằng 0.' };
+          var valF = num / den;
+          if (!isFinite(valF) || valF <= 0) return { ok: false, error: 'Số viên phải lớn hơn 0.' };
+          return { ok: true, value: valF, display: mFrac[1] + '/' + mFrac[2], isFrac: true };
+        }
+
+        // Whole or decimal number
+        var mDec = s.match(/^(\d+(?:\.\d+)?)$/);
+        if (mDec) {
+          var valD = parseFloat(mDec[1]);
+          if (!isFinite(valD) || valD <= 0) return { ok: false, error: 'Số viên phải lớn hơn 0.' };
+          return { ok: true, value: valD, display: fmt(valD, 2), isFrac: false };
+        }
+
+        return { ok: false, error: 'Định dạng không hợp lệ. Ví dụ đúng: 1/4, 1/3, 1 1/4, 0,5 hoặc 1.' };
+      }
+
+      function computeNiceWaterCandidates(singleMg, totalMg) {
+        var cands = [];
+        if (singleMg <= 0 || totalMg <= 0 || totalMg < singleMg) return cands;
+        for (var v = 1; v <= 20; v++) {
+          var draw = (singleMg / totalMg) * v;
+          if (draw < 0.2) continue;
+          var rInt = Math.round(draw);
+          var rHalf = Math.round(draw * 2) / 2;
+          var rTenth = Math.round(draw * 10) / 10;
+
+          var errInt = Math.abs(rInt - draw) / draw;
+          var errHalf = Math.abs(rHalf - draw) / draw;
+          var errTenth = Math.abs(rTenth - draw) / draw;
+
+          var score = errTenth * 100 + v * 0.15;
+          var chosen = rTenth;
+          if (errInt < 0.02 && rInt >= 1) {
+            score = errInt * 50 + v * 0.05;
+            chosen = rInt;
+          } else if (errHalf < 0.02 && rHalf >= 0.5) {
+            score = 0.8 + errHalf * 50 + v * 0.08;
+            chosen = rHalf;
+          }
+          cands.push({ v: v, draw: chosen, score: score });
+        }
+        cands.sort(function (a, b) { return a.score - b.score; });
+        return cands.slice(0, 5);
+      }
+
+      /* =================================================================
+         TAB 1: ORAL CALCULATION
+         ================================================================= */
+      function calcOral() {
+        try {
+          var weight = getWeight();
+          var bsa = getBsaMosteller();
+          var doseEl = byId('oral-dose');
+          var unitEl = byId('oral-unit');
+          var dose = doseEl ? safeNum(doseEl.value, 0) : 0;
+          var unit = unitEl ? unitEl.value : 'mg_kg_dose';
+          var freq = state.oralFreq || 4;
+
+          var singleMg = 0;
+          var dailyMg = 0;
+          var formulaText = '';
+
+          if (unit === 'mg_kg_dose') {
+            singleMg = dose * weight;
+            dailyMg = singleMg * freq;
+            formulaText = fmt(weight, 2) + ' kg × ' + fmt(dose, 2) + ' mg/kg/lần = ' + fmt(singleMg, 2) + ' mg/cữ';
+          } else if (unit === 'mg_kg_day') {
+            dailyMg = dose * weight;
+            singleMg = dailyMg / freq;
+            formulaText = fmt(weight, 2) + ' kg × ' + fmt(dose, 2) + ' mg/kg/ngày ÷ ' + freq + ' cữ = ' + fmt(singleMg, 2) + ' mg/cữ';
+          } else if (unit === 'mg_m2_day') {
+            dailyMg = dose * bsa;
+            singleMg = dailyMg / freq;
+            formulaText = fmt(bsa, 2) + ' m² × ' + fmt(dose, 2) + ' mg/m²/ngày ÷ ' + freq + ' cữ = ' + fmt(singleMg, 2) + ' mg/cữ';
+          } else {
+            singleMg = dose;
+            dailyMg = singleMg * freq;
+            formulaText = 'Liều cố định: ' + fmt(singleMg, 2) + ' mg/cữ × ' + freq + ' cữ';
+          }
+
+          state.oralSingleMg = singleMg;
+
+          var resSingle = byId('oral-res-single');
+          var resDaily = byId('oral-res-daily');
+          var resFormula = byId('oral-res-formula');
+          if (resSingle) resSingle.textContent = fmt(singleMg, 2) + ' mg';
+          if (resDaily) resDaily.textContent = fmt(dailyMg, 2) + ' mg/ngày';
+          if (resFormula) resFormula.textContent = formulaText;
+
+          // Max dose alerts
+          var maxS = byId('oral-max-single') ? safeNum(byId('oral-max-single').value, 0) : 0;
+          var maxD = byId('oral-max-daily') ? safeNum(byId('oral-max-daily').value, 0) : 0;
+          var alertEl = byId('oral-max-alert');
+          var alerts = [];
+          if (maxS > 0 && singleMg > maxS) {
+            alerts.push('Vượt trần mỗi lần (' + fmt(singleMg, 1) + ' > ' + fmt(maxS, 0) + ' mg).');
+          }
+          if (maxD > 0 && dailyMg > maxD) {
+            alerts.push('Vượt trần mỗi ngày (' + fmt(dailyMg, 1) + ' > ' + fmt(maxD, 0) + ' mg).');
+          }
+          if (alertEl) {
+            if (alerts.length > 0) {
+              alertEl.textContent = '⚠️ ' + alerts.join(' ');
+              alertEl.classList.remove('hidden');
+            } else {
+              alertEl.classList.add('hidden');
+            }
+          }
+
+          var badgeEl = byId('oral-drug-badge');
+          var drugName = badgeEl ? badgeEl.textContent : 'Thuốc uống';
+
+          if (state.oralForm === 'liquid') {
+            var lMg = byId('oral-liq-mg') ? safeNum(byId('oral-liq-mg').value, 0) : 0;
+            var lMl = byId('oral-liq-ml') ? safeNum(byId('oral-liq-ml').value, 0) : 0;
+            var drawMl = (lMg > 0 && lMl > 0) ? (singleMg * lMl) / lMg : 0;
+            var liqRes = byId('oral-liq-result');
+            if (liqRes) {
+              liqRes.innerHTML = 'Chế phẩm <strong>' + fmt(lMg, 1) + ' mg / ' + fmt(lMl, 1) + ' mL</strong> → Uống <strong>' + fmt(drawMl, 1) + ' mL/cữ</strong> × ' + freq + ' cữ/ngày.<br><small style="color:#475569;">Công thức: (' + fmt(singleMg, 1) + ' × ' + fmt(lMl, 1) + ') ÷ ' + fmt(lMg, 1) + ' = ' + fmt(drawMl, 2) + ' mL</small>';
+            }
+            state.lastOralOrder = drugName + ' (' + fmt(lMg, 0) + 'mg/' + fmt(lMl, 0) + 'mL) — CN: ' + fmt(weight, 1) + ' kg\n• Liều: ' + fmt(singleMg, 1) + ' mg/cữ (' + fmt(dailyMg, 1) + ' mg/ngày)\n• Uống: ' + fmt(drawMl, 1) + ' mL/cữ × ' + freq + ' cữ/ngày.';
+          } else {
+            calcOralTablet(singleMg, freq, weight, drugName);
+          }
+        } catch (err) {
+          console.error('calcOral error:', err);
+        }
+      }
+
+      function calcOralTablet(singleMg, freq, weight, drugName) {
+        var tabMg = byId('oral-tab-mg') ? safeNum(byId('oral-tab-mg').value, 0) : 0;
+        var exactTabs = tabMg > 0 ? singleMg / tabMg : 0;
+
+        // Option 1: Bẻ viên làm tròn (1/4, 1/2, whole)
+        var fracOptions = [
+          { v: 0.25, label: '1/4 viên' },
+          { v: 0.5, label: '1/2 viên' },
+          { v: 0.75, label: '3/4 viên' },
+          { v: 1, label: '1 viên' },
+          { v: 1.5, label: '1 1/2 viên' },
+          { v: 2, label: '2 viên' },
+          { v: 2.5, label: '2 1/2 viên' },
+          { v: 3, label: '3 viên' },
+          { v: 4, label: '4 viên' }
+        ];
+        var best = fracOptions[0];
+        var minDiff = Infinity;
+        for (var i = 0; i < fracOptions.length; i++) {
+          var diff = Math.abs(fracOptions[i].v - exactTabs);
+          if (diff < minDiff) {
+            minDiff = diff;
+            best = fracOptions[i];
+          }
+        }
+        var actual1 = best.v * tabMg;
+        var err1 = singleMg > 0 ? ((actual1 - singleMg) / singleMg) * 100 : 0;
+
+        var opt1Title = byId('oral-opt1-title');
+        var opt1Desc = byId('oral-opt1-desc');
+        var opt1Err = byId('oral-opt1-err');
+        if (opt1Title) opt1Title.textContent = best.label + ' (' + fmt(actual1, 1) + ' mg/cữ)';
+        if (opt1Desc) opt1Desc.textContent = 'Cần chính xác ' + fmt(exactTabs, 2) + ' viên/cữ. Làm tròn uống ' + best.label + ' × ' + freq + ' cữ/ngày.';
+        if (opt1Err) {
+          opt1Err.textContent = (err1 >= 0 ? '+' : '') + fmt(err1, 0) + '%';
+          opt1Err.className = 'badge ' + (Math.abs(err1) > 15 ? 'badge-red' : (Math.abs(err1) > 5 ? 'badge-amber' : 'badge-green'));
+        }
+
+        // Option 2: Pha nước chia liều (hỗ trợ phân số)
+        var fracInput = byId('oral-frac-tabs');
+        var fracError = byId('oral-frac-error');
+        var fracInfo = byId('oral-frac-info');
+        var shortBox = byId('oral-frac-short-box');
+        var shortText = byId('oral-frac-short-text');
+        var waterEl = byId('oral-water-ml');
+        var roundEl = byId('oral-round-mode');
+        var opt2Err = byId('oral-opt2-err');
+        var opt2Instr = byId('oral-opt2-instruction');
+
+        var parsed = parseFractionInput(fracInput ? fracInput.value : '');
+        if (!parsed.ok) {
+          if (fracInput) fracInput.classList.add('input-error');
+          if (fracError) {
+            fracError.textContent = '⚠️ ' + parsed.error;
+            fracError.classList.remove('hidden');
+          }
+          if (fracInfo) fracInfo.textContent = 'Đang pha: --';
+          if (shortBox) shortBox.classList.add('hidden');
+          if (opt2Instr) opt2Instr.textContent = 'Vui lòng nhập số viên hợp lệ để tính.';
+          return;
+        }
+
+        if (fracInput) fracInput.classList.remove('input-error');
+        if (fracError) fracError.classList.add('hidden');
+
+        var totalMg = parsed.value * tabMg;
+        if (fracInfo) {
+          fracInfo.textContent = 'Đang pha: ' + parsed.display + ' viên (' + fmtVn(parsed.value, 2) + ' viên) = ' + fmt(totalMg, 2) + ' mg thuốc';
+        }
+
+        // Update active quick chip
+        var normFrac = parsed.display.replace(/\s+/g, '');
+        var chips = document.querySelectorAll('#oral-frac-chips .frac-chip');
+        for (var c = 0; c < chips.length; c++) {
+          chips[c].classList.toggle('active', chips[c].getAttribute('data-frac') === normFrac);
+        }
+
+        if (totalMg + 1e-9 < singleMg) {
+          if (shortBox) shortBox.classList.remove('hidden');
+          if (shortText) {
+            shortText.textContent = '⚠️ ' + parsed.display + ' viên (' + fmt(totalMg, 1) + ' mg) nhỏ hơn liều cần dùng (' + fmt(singleMg, 1) + ' mg).';
+          }
+          if (opt2Instr) opt2Instr.textContent = 'Chưa đủ thuốc để chia liều. Hãy bấm "Tự tăng đủ liều" hoặc nhập số viên lớn hơn.';
+          return;
+        }
+        if (shortBox) shortBox.classList.add('hidden');
+
+        var waterMl = waterEl ? Math.max(0.5, safeNum(waterEl.value, 5)) : 5;
+        var step = roundEl ? parseFloat(roundEl.value) : 0.1;
+        if (!isFinite(step) || step <= 0) step = 0.1;
+
+        var rawDraw = totalMg > 0 ? (singleMg / totalMg) * waterMl : 0;
+        var roundedDraw = Math.round(rawDraw / step) * step;
+        if (roundedDraw > waterMl) roundedDraw = waterMl;
+        if (roundedDraw < 0) roundedDraw = 0;
+
+        var actualMg = waterMl > 0 ? (roundedDraw / waterMl) * totalMg : 0;
+        var errPct = singleMg > 0 ? ((actualMg - singleMg) / singleMg) * 100 : 0;
+        var discardMl = Math.max(0, waterMl - roundedDraw);
+
+        if (opt2Err) {
+          opt2Err.textContent = (errPct >= 0 ? '+' : '') + fmt(errPct, 1) + '%';
+          opt2Err.style.color = Math.abs(errPct) > 10 ? '#b91c1c' : (Math.abs(errPct) > 5 ? '#b45309' : '#047857');
+        }
+
+        var tailHtml = discardMl > 0.01 ? ', bỏ <strong>' + fmt(discardMl, 1) + ' mL</strong>.' : ' (uống hết).';
+        if (opt2Instr) {
+          opt2Instr.innerHTML = 'Pha <strong>' + parsed.display + ' viên</strong> (' + fmt(totalMg, 1) + ' mg) với <strong>' + fmt(waterMl, 1) + ' mL</strong> nước sạch → hút uống <strong>' + fmt(roundedDraw, 1) + ' mL</strong> (' + fmt(actualMg, 1) + ' mg)' + tailHtml;
+        }
+
+        var tailTxt = discardMl > 0.01 ? ', bỏ ' + fmt(discardMl, 1) + ' mL.' : ' (uống hết).';
+        state.lastOralOrder = drugName + ' (' + fmt(tabMg, 0) + 'mg/viên) — CN: ' + fmt(weight, 1) + ' kg\n'
+          + '• Liều: ' + fmt(singleMg, 1) + ' mg/cữ × ' + freq + ' cữ/ngày.\n'
+          + '• Cách 1 (Bẻ viên): ' + best.label + ' (' + fmt(actual1, 1) + ' mg/cữ).\n'
+          + '• Cách 2 (Pha nước): Pha ' + parsed.display + ' viên (' + fmt(totalMg, 1) + ' mg) với ' + fmt(waterMl, 1) + ' mL nước sạch → hút uống ' + fmt(roundedDraw, 1) + ' mL (' + fmt(actualMg, 1) + ' mg)' + tailTxt;
+      }
+
+      /* =================================================================
+         TAB 2: IV CALCULATION
+         ================================================================= */
+      function calcIv() {
+        try {
+          var weight = getWeight();
+          var dose = byId('iv-dose') ? safeNum(byId('iv-dose').value, 0) : 0;
+          var unit = byId('iv-unit') ? byId('iv-unit').value : 'mg_kg_dose';
+          var freq = state.ivFreq || 2;
+          var stockMg = byId('iv-stock-mg') ? safeNum(byId('iv-stock-mg').value, 0) : 0;
+          var stockMl = byId('iv-stock-ml') ? safeNum(byId('iv-stock-ml').value, 0) : 0;
+          var solvent = byId('iv-solvent') ? byId('iv-solvent').value : 'NaCl 0,9%';
+          var diluteMl = byId('iv-dilute-ml') ? safeNum(byId('iv-dilute-ml').value, 0) : 0;
+          var maxConc = byId('iv-max-conc') ? safeNum(byId('iv-max-conc').value, 0) : 0;
+          var duration = byId('iv-duration') ? Math.max(1, safeNum(byId('iv-duration').value, 30)) : 30;
+          var dropFactor = byId('iv-drop-factor') ? parseInt(byId('iv-drop-factor').value, 10) : 20;
+
+          var singleMg = 0;
+          if (unit === 'mg_kg_dose') singleMg = dose * weight;
+          else if (unit === 'mg_kg_day') singleMg = (dose * weight) / freq;
+          else singleMg = dose;
+
+          var drawMl = (stockMg > 0 && stockMl > 0) ? (singleMg * stockMl) / stockMg : 0;
+          var totalMl = 0;
+          var addMl = 0;
+
+          if (state.ivMode === 'total') {
+            totalMl = diluteMl;
+            addMl = Math.max(0, totalMl - drawMl);
+          } else {
+            addMl = diluteMl;
+            totalMl = drawMl + addMl;
+          }
+
+          var conc = totalMl > 0 ? singleMg / totalMl : 0;
+          var rateMlHr = (totalMl / duration) * 60;
+          var dropsMin = Math.round((totalMl * dropFactor) / duration);
+
+          var alertEl = byId('iv-conc-alert');
+          if (alertEl) {
+            if (state.ivMode === 'total' && totalMl < drawMl) {
+              alertEl.textContent = '⚠️ Tổng V (' + fmt(totalMl, 1) + ' mL) nhỏ hơn thể tích thuốc gốc cần rút (' + fmt(drawMl, 2) + ' mL).';
+              alertEl.classList.remove('hidden');
+            } else if (maxConc > 0 && conc > maxConc + 0.01) {
+              var minVol = singleMg / maxConc;
+              alertEl.textContent = '⚠️ Nồng độ cuối (' + fmt(conc, 1) + ' mg/mL) vượt trần an toàn ' + fmt(maxConc, 1) + ' mg/mL. Cần tổng V ≥ ' + fmt(minVol, 1) + ' mL.';
+              alertEl.classList.remove('hidden');
+            } else {
+              alertEl.classList.add('hidden');
+            }
+          }
+
+          if (byId('iv-res-dose')) byId('iv-res-dose').textContent = fmt(singleMg, 1) + ' mg';
+          if (byId('iv-res-conc')) byId('iv-res-conc').textContent = fmt(conc, 2) + ' mg/mL';
+          if (byId('iv-res-draw')) byId('iv-res-draw').textContent = fmt(drawMl, 2) + ' mL';
+          if (byId('iv-res-add')) byId('iv-res-add').textContent = fmt(addMl, 2) + ' mL';
+          if (byId('iv-res-total')) byId('iv-res-total').textContent = fmt(totalMl, 2) + ' mL';
+          if (byId('iv-res-drops')) byId('iv-res-drops').textContent = dropsMin + ' giọt/phút (dây ' + dropFactor + ')';
+          if (byId('iv-res-rate')) byId('iv-res-rate').textContent = fmt(rateMlHr, 1) + ' mL/giờ';
+
+          var dName = byId('iv-drug-badge') ? byId('iv-drug-badge').textContent : 'Thuốc tiêm';
+          state.lastIvOrder = dName + ' ' + fmt(singleMg, 1) + ' mg (CN: ' + fmt(weight, 1) + ' kg)\n• Cách pha: Rút ' + fmt(drawMl, 2) + ' mL thuốc gốc + ' + fmt(addMl, 2) + ' mL ' + solvent + ' (tổng ' + fmt(totalMl, 2) + ' mL, nồng độ ' + fmt(conc, 2) + ' mg/mL).\n• Tốc độ: Truyền TM trong ' + fmt(duration, 0) + ' phút (' + fmt(rateMlHr, 1) + ' mL/giờ ~ ' + dropsMin + ' giọt/phút dây ' + dropFactor + ').';
+        } catch (err) {
+          console.error('calcIv error:', err);
+        }
+      }
+
+      /* =================================================================
+         TAB 3: INFUSION (BƠM TIÊM ĐIỆN)
+         ================================================================= */
+      function calcInfusion() {
+        try {
+          var weight = getWeight();
+          var syringe = byId('inf-syringe') ? safeNum(byId('inf-syringe').value, 50) : 50;
+          var totalDrug = byId('inf-total-drug') ? safeNum(byId('inf-total-drug').value, 0) : 0;
+          var drugUnit = byId('inf-drug-unit') ? byId('inf-drug-unit').value : 'mg';
+          var stockConc = byId('inf-stock-conc') ? safeNum(byId('inf-stock-conc').value, 0) : 0;
+          var stockUnit = byId('inf-stock-unit') ? byId('inf-stock-unit').value : 'mg_ml';
+          var doseUnit = byId('inf-dose-unit') ? byId('inf-dose-unit').value : 'mcg_kg_min';
+
+          var totalMcg = drugUnit === 'mg' ? totalDrug * 1000 : totalDrug;
+          var stockMcgMl = stockUnit === 'mg_ml' ? stockConc * 1000 : stockConc;
+          var concMcgMl = syringe > 0 ? totalMcg / syringe : 0;
+
+          var drawMl = stockMcgMl > 0 ? totalMcg / stockMcgMl : 0;
+          var diluentMl = Math.max(0, syringe - drawMl);
+
+          var prepInfo = byId('inf-prep-info');
+          if (prepInfo) {
+            prepInfo.innerHTML = 'Cách pha: Rút <strong>' + fmt(drawMl, 2) + ' mL</strong> thuốc gốc + <strong>' + fmt(diluentMl, 2) + ' mL</strong> dung môi cho đủ <strong>' + fmt(syringe, 0) + ' mL</strong>.';
+          }
+
+          var concEl = byId('inf-res-conc');
+          if (concEl) {
+            concEl.textContent = concMcgMl >= 1000
+              ? 'Nồng độ cuối: ' + fmt(concMcgMl / 1000, 2) + ' mg/mL (' + fmt(concMcgMl, 0) + ' mcg/mL)'
+              : 'Nồng độ cuối: ' + fmt(concMcgMl, 2) + ' mcg/mL';
+          }
+
+          var unitLabels = {
+            mcg_kg_min: 'mcg/kg/phút',
+            mcg_kg_hr: 'mcg/kg/giờ',
+            mg_kg_hr: 'mg/kg/giờ',
+            mg_kg_min: 'mg/kg/phút'
+          };
+
+          var resLabel = byId('inf-res-label');
+          var resMain = byId('inf-res-main');
+          var resUnit = byId('inf-res-unit');
+
+          var rateMlHr = 0;
+          var doseVal = 0;
+
+          if (state.infMode === 'd2r') {
+            doseVal = byId('inf-dose') ? safeNum(byId('inf-dose').value, 0) : 0;
+            var mcgHr = 0;
+            if (doseUnit === 'mcg_kg_min') mcgHr = doseVal * weight * 60;
+            else if (doseUnit === 'mcg_kg_hr') mcgHr = doseVal * weight;
+            else if (doseUnit === 'mg_kg_hr') mcgHr = doseVal * weight * 1000;
+            else if (doseUnit === 'mg_kg_min') mcgHr = doseVal * weight * 1000 * 60;
+
+            rateMlHr = concMcgMl > 0 ? mcgHr / concMcgMl : 0;
+            if (resLabel) resLabel.textContent = 'Tốc độ bơm tiêm điện';
+            if (resMain) resMain.textContent = fmt(rateMlHr, 2);
+            if (resUnit) resUnit.textContent = ' mL/giờ';
+          } else {
+            rateMlHr = byId('inf-rate') ? safeNum(byId('inf-rate').value, 0) : 0;
+            var mcgHrR = rateMlHr * concMcgMl;
+            if (weight > 0) {
+              if (doseUnit === 'mcg_kg_min') doseVal = mcgHrR / (weight * 60);
+              else if (doseUnit === 'mcg_kg_hr') doseVal = mcgHrR / weight;
+              else if (doseUnit === 'mg_kg_hr') doseVal = mcgHrR / (weight * 1000);
+              else if (doseUnit === 'mg_kg_min') doseVal = mcgHrR / (weight * 1000 * 60);
+            }
+            if (resLabel) resLabel.textContent = 'Liều thực tế đang truyền';
+            if (resMain) resMain.textContent = fmt(doseVal, 3);
+            if (resUnit) resUnit.textContent = ' ' + (unitLabels[doseUnit] || '');
+          }
+
+          var sel = byId('inf-preset');
+          var name = (sel && sel.selectedOptions && sel.selectedOptions[0]) ? sel.selectedOptions[0].textContent : 'Bơm tiêm điện';
+          state.lastInfOrder = name + ' — CN: ' + fmt(weight, 1) + ' kg\n• Cách pha: Rút ' + fmt(drawMl, 2) + ' mL thuốc gốc + ' + fmt(diluentMl, 2) + ' mL dung môi đủ ' + fmt(syringe, 0) + ' mL.\n• Tốc độ: ' + fmt(rateMlHr, 2) + ' mL/giờ (' + fmt(doseVal, 3) + ' ' + unitLabels[doseUnit] + ').';
+        } catch (err) {
+          console.error('calcInfusion error:', err);
+        }
+      }
+
+      /* =================================================================
+         TAB 4: BSA, eGFR & PERSONAL LIBRARY
+         ================================================================= */
+      function calcTools() {
+        try {
+          var w = getWeight();
+          var h = byId('tools-height') ? safeNum(byId('tools-height').value, 0) : 0;
+          var bsaM = (w > 0 && h > 0) ? Math.sqrt((h * w) / 3600) : 0;
+          var bsaH = (w > 0 && h > 0) ? 0.024265 * Math.pow(h, 0.3964) * Math.pow(w, 0.5378) : 0;
+
+          if (byId('bsa-mosteller')) byId('bsa-mosteller').textContent = bsaM > 0 ? fmt(bsaM, 2) + ' m²' : '-- m²';
+          if (byId('bsa-haycock')) byId('bsa-haycock').textContent = bsaH > 0 ? fmt(bsaH, 2) + ' m²' : '-- m²';
+          if (byId('header-bsa')) byId('header-bsa').textContent = bsaM > 0 ? 'BSA: ' + fmt(bsaM, 2) + ' m²' : 'BSA: -- m²';
+
+          var scrRaw = byId('tools-scr') ? safeNum(byId('tools-scr').value, 0) : 0;
+          var scrMgDl = state.scrUnit === 'umol' ? scrRaw / 88.4 : scrRaw;
+          var hintEl = byId('tools-scr-hint');
+          if (hintEl) {
+            if (scrRaw > 0) {
+              hintEl.textContent = state.scrUnit === 'umol'
+                ? 'Quy đổi: ' + fmt(scrMgDl, 2) + ' mg/dL (÷ 88.4)'
+                : 'Quy đổi: ' + fmt(scrRaw * 88.4, 0) + ' µmol/L (× 88.4)';
+            } else {
+              hintEl.textContent = 'Hệ số chuyển đổi: mg/dL = µmol/L ÷ 88.4';
+            }
+          }
+
+          var egfr = (h > 0 && scrMgDl > 0) ? (0.413 * h) / scrMgDl : 0;
+          var egfrValEl = byId('egfr-value');
+          var stageEl = byId('egfr-stage');
+          var noteEl = byId('egfr-note');
+          var headEgfr = byId('header-egfr');
+
+          if (egfr <= 0) {
+            if (egfrValEl) egfrValEl.innerHTML = '-- <span style="font-size:12px; font-weight:700; color:var(--slate-500);">mL/phút/1.73m²</span>';
+            if (stageEl) { stageEl.textContent = 'Chưa đủ dữ liệu'; stageEl.className = 'badge badge-teal'; }
+            if (noteEl) noteEl.textContent = 'Nhập chiều cao và Creatinine huyết thanh để tính eGFR.';
+            if (headEgfr) headEgfr.textContent = 'eGFR: --';
+          } else {
+            if (egfrValEl) egfrValEl.innerHTML = fmt(egfr, 1) + ' <span style="font-size:12px; font-weight:700; color:var(--slate-500);">mL/phút/1.73m²</span>';
+            if (headEgfr) headEgfr.textContent = 'eGFR: ' + fmt(egfr, 0);
+            var st = 'G1';
+            var cls = 'badge-green';
+            var msg = 'Chức năng lọc cầu thận bình thường (≥ 90).';
+            if (egfr < 15) { st = 'G5'; cls = 'badge-red'; msg = 'Suy thận giai đoạn cuối (< 15). Cần chỉnh liều theo chuyên khoa.'; }
+            else if (egfr < 30) { st = 'G4'; cls = 'badge-red'; msg = 'Suy giảm nặng (15–29). Bắt buộc chỉnh liều thuốc thải qua thận.'; }
+            else if (egfr < 60) { st = 'G3'; cls = 'badge-amber'; msg = 'Suy giảm trung bình (30–59). Kiểm tra chỉnh liều/giãn cữ.'; }
+            else if (egfr < 90) { st = 'G2'; cls = 'badge-teal'; msg = 'Giảm nhẹ mức lọc cầu thận (60–89).'; }
+
+            if (stageEl) { stageEl.textContent = 'KDIGO ' + st; stageEl.className = 'badge ' + cls; }
+            if (noteEl) noteEl.textContent = msg;
+          }
+        } catch (err) {
+          console.error('calcTools error:', err);
+        }
+      }
+
+      function populatePresets() {
+        try {
+          var saved = getSavedLibrary();
+          var fillSelect = function (selId, cat, defaults) {
+            var sel = byId(selId);
+            if (!sel) return;
+            sel.innerHTML = '';
+            var custom = saved.filter(function (x) { return x.cat === cat; });
+            if (custom.length > 0) {
+              var g1 = document.createElement('optgroup');
+              g1.label = '★ Tự lưu';
+              custom.forEach(function (d) {
+                var o = document.createElement('option');
+                o.value = d.id;
+                o.textContent = d.name;
+                g1.appendChild(o);
+              });
+              sel.appendChild(g1);
+            }
+            var g2 = document.createElement('optgroup');
+            g2.label = 'Mẫu Nhi khoa';
+            defaults.forEach(function (d) {
+              var o = document.createElement('option');
+              o.value = d.id;
+              o.textContent = d.name;
+              g2.appendChild(o);
+            });
+            sel.appendChild(g2);
+          };
+
+          fillSelect('oral-preset', 'oral', DEFAULT_ORAL);
+          fillSelect('iv-preset', 'iv', DEFAULT_IV);
+          fillSelect('inf-preset', 'infusion', DEFAULT_INF);
+        } catch (err) {
+          console.error('populatePresets error:', err);
+        }
+      }
+
+      function renderLibrary() {
+        try {
+          var box = byId('lib-list');
+          if (!box) return;
+          box.innerHTML = '';
+          var saved = getSavedLibrary();
+          var all = saved.concat(
+            DEFAULT_ORAL.map(function (d) { return Object.assign({ isDefault: true }, d); }),
+            DEFAULT_IV.map(function (d) { return Object.assign({ isDefault: true }, d); }),
+            DEFAULT_INF.map(function (d) { return Object.assign({ isDefault: true }, d); })
+          );
+
+          var labelMap = {
+            oral: { txt: 'Thuốc uống', cls: 'badge-teal' },
+            iv: { txt: 'Pha tiêm', cls: 'badge-amber' },
+            infusion: { txt: 'Bơm tiêm điện', cls: 'badge-green' }
+          };
+
+          all.forEach(function (item) {
+            var row = document.createElement('div');
+            row.className = 'lib-item';
+
+            var info = document.createElement('button');
+            info.type = 'button';
+            info.style.cssText = 'flex:1; text-align:left;';
+            var meta = labelMap[item.cat] || labelMap.oral;
+            info.innerHTML = '<span class="badge ' + meta.cls + '">' + meta.txt + (item.isDefault ? '' : ' • Tự lưu') + '</span><div style="font-size:13px; font-weight:700; margin-top:3px;">' + item.name + '</div>';
+            info.addEventListener('click', function () {
+              if (item.cat === 'oral') {
+                switchTab('oral');
+                if (byId('oral-preset')) byId('oral-preset').value = item.id;
+                applyOralPreset(item.id);
+              } else if (item.cat === 'iv') {
+                switchTab('iv');
+                if (byId('iv-preset')) byId('iv-preset').value = item.id;
+                applyIvPreset(item.id);
+              } else {
+                switchTab('infusion');
+                if (byId('inf-preset')) byId('inf-preset').value = item.id;
+                applyInfPreset(item.id);
+              }
+              showToast('Đã nạp thuốc!');
+            });
+
+            row.appendChild(info);
+
+            if (!item.isDefault) {
+              var delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.textContent = '✕';
+              delBtn.style.cssText = 'width:30px; height:30px; border-radius:8px; background:#fff; border:1px solid #fecaca; color:#dc2626; font-weight:800;';
+              delBtn.addEventListener('click', function () {
+                var next = getSavedLibrary().filter(function (x) { return x.id !== item.id; });
+                setSavedLibrary(next);
+                populatePresets();
+                renderLibrary();
+                showToast('Đã xóa thuốc');
+              });
+              row.appendChild(delBtn);
+            }
+
+            box.appendChild(row);
+          });
+        } catch (err) {
+          console.error('renderLibrary error:', err);
+        }
+      }
+
+      /* =================================================================
+         PRESET APPLIERS
+         ================================================================= */
+      function applyOralPreset(id) {
+        try {
+          var all = getSavedLibrary().filter(function (x) { return x.cat === 'oral'; }).concat(DEFAULT_ORAL);
+          var p = all.find(function (x) { return x.id === id; });
+          if (!p) return;
+          if (byId('oral-drug-badge')) byId('oral-drug-badge').textContent = p.name.split(' ')[0];
+          if (byId('oral-dose')) byId('oral-dose').value = p.dose;
+          if (byId('oral-unit')) byId('oral-unit').value = p.unit || 'mg_kg_dose';
+          if (byId('oral-max-single')) byId('oral-max-single').value = p.maxSingle || '';
+          if (byId('oral-max-daily')) byId('oral-max-daily').value = p.maxDaily || '';
+          if (byId('oral-liq-mg')) byId('oral-liq-mg').value = p.liqMg || 120;
+          if (byId('oral-liq-ml')) byId('oral-liq-ml').value = p.liqMl || 5;
+          if (byId('oral-tab-mg')) byId('oral-tab-mg').value = p.tabMg || 40;
+          if (byId('oral-frac-tabs')) byId('oral-frac-tabs').value = p.frac || '1/4';
+          setOralFreq(p.freq || 4);
+          setOralForm(p.form || 'liquid');
+          calcOral();
+        } catch (err) {
+          console.error('applyOralPreset error:', err);
+        }
+      }
+
+      function applyIvPreset(id) {
+        try {
+          var all = getSavedLibrary().filter(function (x) { return x.cat === 'iv'; }).concat(DEFAULT_IV);
+          var p = all.find(function (x) { return x.id === id; });
+          if (!p) return;
+          if (byId('iv-drug-badge')) byId('iv-drug-badge').textContent = p.name.split(' ')[0];
+          if (byId('iv-dose')) byId('iv-dose').value = p.dose;
+          if (byId('iv-unit')) byId('iv-unit').value = p.unit || 'mg_kg_dose';
+          if (byId('iv-stock-mg')) byId('iv-stock-mg').value = p.stockMg || 1000;
+          if (byId('iv-stock-ml')) byId('iv-stock-ml').value = p.stockMl || 10;
+          if (byId('iv-solvent')) byId('iv-solvent').value = p.solvent || 'NaCl 0,9%';
+          if (byId('iv-dilute-ml')) byId('iv-dilute-ml').value = p.diluteMl || 20;
+          if (byId('iv-max-conc')) byId('iv-max-conc').value = p.maxConc || '';
+          if (byId('iv-duration')) byId('iv-duration').value = p.duration || 30;
+          if (byId('iv-drop-factor')) byId('iv-drop-factor').value = String(p.dropFactor || 20);
+          setIvFreq(p.freq || 2);
+          setIvMode(p.mode || 'total');
+          calcIv();
+        } catch (err) {
+          console.error('applyIvPreset error:', err);
+        }
+      }
+
+      function applyInfPreset(id) {
+        try {
+          var all = getSavedLibrary().filter(function (x) { return x.cat === 'infusion'; }).concat(DEFAULT_INF);
+          var p = all.find(function (x) { return x.id === id; });
+          if (!p) return;
+          if (byId('inf-syringe')) byId('inf-syringe').value = p.syringe || 50;
+          if (byId('inf-total-drug')) byId('inf-total-drug').value = p.totalDrug || 60;
+          if (byId('inf-drug-unit')) byId('inf-drug-unit').value = p.drugUnit || 'mg';
+          if (byId('inf-stock-conc')) byId('inf-stock-conc').value = p.stockConc || 40;
+          if (byId('inf-stock-unit')) byId('inf-stock-unit').value = p.stockUnit || 'mg_ml';
+          if (byId('inf-dose')) byId('inf-dose').value = p.dose || 5;
+          if (byId('inf-dose-unit')) byId('inf-dose-unit').value = p.doseUnit || 'mcg_kg_min';
+          calcInfusion();
+        } catch (err) {
+          console.error('applyInfPreset error:', err);
+        }
+      }
+
+      function setOralFreq(f) {
+        state.oralFreq = f;
+        var btns = document.querySelectorAll('#oral-freq-group .freq-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', parseInt(btns[i].getAttribute('data-freq'), 10) === f);
+        }
+      }
+
+      function setOralForm(form) {
+        state.oralForm = form;
+        if (byId('oral-form-liquid-btn')) byId('oral-form-liquid-btn').classList.toggle('active', form === 'liquid');
+        if (byId('oral-form-tablet-btn')) byId('oral-form-tablet-btn').classList.toggle('active', form === 'tablet');
+        if (byId('oral-liquid-box')) byId('oral-liquid-box').classList.toggle('hidden', form !== 'liquid');
+        if (byId('oral-tablet-box')) byId('oral-tablet-box').classList.toggle('hidden', form !== 'tablet');
+      }
+
+      function setIvFreq(f) {
+        state.ivFreq = f;
+        var btns = document.querySelectorAll('#iv-freq-group .freq-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', parseInt(btns[i].getAttribute('data-ivfreq'), 10) === f);
+        }
+      }
+
+      function setIvMode(mode) {
+        state.ivMode = mode;
+        if (byId('iv-mode-total')) byId('iv-mode-total').classList.toggle('active', mode === 'total');
+        if (byId('iv-mode-add')) byId('iv-mode-add').classList.toggle('active', mode === 'add');
+        if (byId('iv-dilute-label')) {
+          byId('iv-dilute-label').textContent = mode === 'total' ? 'Tổng thể tích sau pha (mL)' : 'Lượng dung môi thêm vào (mL)';
+        }
+      }
+
+      function setInfMode(mode) {
+        state.infMode = mode;
+        if (byId('inf-mode-d2r')) byId('inf-mode-d2r').classList.toggle('active', mode === 'd2r');
+        if (byId('inf-mode-r2d')) byId('inf-mode-r2d').classList.toggle('active', mode === 'r2d');
+        if (byId('inf-dose-wrap')) byId('inf-dose-wrap').classList.toggle('hidden', mode !== 'd2r');
+        if (byId('inf-rate-wrap')) byId('inf-rate-wrap').classList.toggle('hidden', mode !== 'r2d');
+      }
+
+      /* =================================================================
+         EVENT BINDINGS
+         ================================================================= */
+      function bindEvents() {
+        try {
+          if (byId('global-weight')) {
+            byId('global-weight').addEventListener('input', function () {
+              calcTools();
+              calcOral();
+              calcIv();
+              calcInfusion();
+            });
+          }
+
+          // Oral bindings
+          ['oral-dose', 'oral-unit', 'oral-max-single', 'oral-max-daily', 'oral-liq-mg', 'oral-liq-ml', 'oral-tab-mg', 'oral-frac-tabs', 'oral-round-mode', 'oral-water-ml'].forEach(function (id) {
+            var el = byId(id);
+            if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function () {
+              state.vSuggestList = [];
+              state.vSuggestIdx = -1;
+              if (byId('oral-suggest-cycle')) byId('oral-suggest-cycle').classList.add('hidden');
+              calcOral();
+            });
+          });
+
+          if (byId('oral-preset')) byId('oral-preset').addEventListener('change', function () { applyOralPreset(this.value); });
+          if (byId('oral-form-liquid-btn')) byId('oral-form-liquid-btn').addEventListener('click', function () { setOralForm('liquid'); calcOral(); });
+          if (byId('oral-form-tablet-btn')) byId('oral-form-tablet-btn').addEventListener('click', function () { setOralForm('tablet'); calcOral(); });
+
+          document.querySelectorAll('#oral-freq-group .freq-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              setOralFreq(parseInt(btn.getAttribute('data-freq'), 10) || 4);
+              calcOral();
+            });
+          });
+
+          document.querySelectorAll('[data-liq]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var parts = btn.getAttribute('data-liq').split(',');
+              if (byId('oral-liq-mg')) byId('oral-liq-mg').value = parts[0];
+              if (byId('oral-liq-ml')) byId('oral-liq-ml').value = parts[1];
+              calcOral();
+            });
+          });
+
+          document.querySelectorAll('[data-tab]').forEach(function (btn) {
+            if (btn.classList.contains('chip-btn')) {
+              btn.addEventListener('click', function () {
+                if (byId('oral-tab-mg')) byId('oral-tab-mg').value = btn.getAttribute('data-tab');
+                calcOral();
+              });
+            }
+          });
+
+          document.querySelectorAll('#oral-frac-chips .frac-chip').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (byId('oral-frac-tabs')) byId('oral-frac-tabs').value = btn.getAttribute('data-frac');
+              state.vSuggestList = [];
+              state.vSuggestIdx = -1;
+              if (byId('oral-suggest-cycle')) byId('oral-suggest-cycle').classList.add('hidden');
+              calcOral();
+            });
+          });
+
+          if (byId('oral-auto-inc-btn')) {
+            byId('oral-auto-inc-btn').addEventListener('click', function () {
+              var tabMg = byId('oral-tab-mg') ? safeNum(byId('oral-tab-mg').value, 0) : 0;
+              if (tabMg <= 0 || state.oralSingleMg <= 0) return;
+              var needed = state.oralSingleMg / tabMg;
+              var choices = [
+                { v: 0.25, label: '1/4' }, { v: 1 / 3, label: '1/3' }, { v: 0.5, label: '1/2' },
+                { v: 2 / 3, label: '2/3' }, { v: 0.75, label: '3/4' }, { v: 1, label: '1' },
+                { v: 1.25, label: '1 1/4' }, { v: 1.5, label: '1 1/2' }, { v: 2, label: '2' }
+              ];
+              var picked = String(Math.ceil(needed));
+              for (var i = 0; i < choices.length; i++) {
+                if (choices[i].v + 1e-9 >= needed) {
+                  picked = choices[i].label;
+                  break;
+                }
+              }
+              if (byId('oral-frac-tabs')) byId('oral-frac-tabs').value = picked;
+              calcOral();
+              showToast('Đã tăng lên ' + picked + ' viên');
+            });
+          }
+
+          if (byId('oral-suggest-v-btn')) {
+            byId('oral-suggest-v-btn').addEventListener('click', function () {
+              var parsed = parseFractionInput(byId('oral-frac-tabs') ? byId('oral-frac-tabs').value : '');
+              var tabMg = byId('oral-tab-mg') ? safeNum(byId('oral-tab-mg').value, 0) : 0;
+              if (!parsed.ok || tabMg <= 0) return showToast('Vui lòng nhập số viên hợp lệ');
+              var totalMg = parsed.value * tabMg;
+              if (totalMg < state.oralSingleMg) return showToast('Số viên đem pha chưa đủ liều');
+
+              if (!state.vSuggestList.length) {
+                state.vSuggestList = computeNiceWaterCandidates(state.oralSingleMg, totalMg);
+                state.vSuggestIdx = 0;
+              } else {
+                state.vSuggestIdx = (state.vSuggestIdx + 1) % state.vSuggestList.length;
+              }
+              var cand = state.vSuggestList[state.vSuggestIdx];
+              if (cand && byId('oral-water-ml')) {
+                byId('oral-water-ml').value = cand.v;
+                var cyc = byId('oral-suggest-cycle');
+                if (cyc) {
+                  cyc.textContent = 'Gợi ý ' + (state.vSuggestIdx + 1) + '/' + state.vSuggestList.length;
+                  cyc.classList.remove('hidden');
+                }
+                calcOral();
+              }
+            });
+          }
+
+          if (byId('oral-copy-btn')) byId('oral-copy-btn').addEventListener('click', function () { copyText(state.lastOralOrder); });
+
+          // IV bindings
+          ['iv-dose', 'iv-unit', 'iv-stock-mg', 'iv-stock-ml', 'iv-solvent', 'iv-dilute-ml', 'iv-max-conc', 'iv-duration', 'iv-drop-factor'].forEach(function (id) {
+            var el = byId(id);
+            if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', calcIv);
+          });
+          if (byId('iv-preset')) byId('iv-preset').addEventListener('change', function () { applyIvPreset(this.value); });
+          if (byId('iv-mode-total')) byId('iv-mode-total').addEventListener('click', function () { setIvMode('total'); calcIv(); });
+          if (byId('iv-mode-add')) byId('iv-mode-add').addEventListener('click', function () { setIvMode('add'); calcIv(); });
+          document.querySelectorAll('#iv-freq-group .freq-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              setIvFreq(parseInt(btn.getAttribute('data-ivfreq'), 10) || 2);
+              calcIv();
+            });
+          });
+          if (byId('iv-copy-btn')) byId('iv-copy-btn').addEventListener('click', function () { copyText(state.lastIvOrder); });
+
+          // Infusion bindings
+          ['inf-syringe', 'inf-total-drug', 'inf-drug-unit', 'inf-stock-conc', 'inf-stock-unit', 'inf-dose', 'inf-rate', 'inf-dose-unit'].forEach(function (id) {
+            var el = byId(id);
+            if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', calcInfusion);
+          });
+          if (byId('inf-preset')) byId('inf-preset').addEventListener('change', function () { applyInfPreset(this.value); });
+          if (byId('inf-mode-d2r')) byId('inf-mode-d2r').addEventListener('click', function () { setInfMode('d2r'); calcInfusion(); });
+          if (byId('inf-mode-r2d')) byId('inf-mode-r2d').addEventListener('click', function () { setInfMode('r2d'); calcInfusion(); });
+          document.querySelectorAll('[data-syr]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (byId('inf-syringe')) byId('inf-syringe').value = btn.getAttribute('data-syr');
+              calcInfusion();
+            });
+          });
+          document.querySelectorAll('[data-step]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var step = parseFloat(btn.getAttribute('data-step')) || 0;
+              var targetId = state.infMode === 'd2r' ? 'inf-dose' : 'inf-rate';
+              var inp = byId(targetId);
+              if (inp) {
+                var nextVal = Math.max(0, safeNum(inp.value, 0) + step);
+                inp.value = fmt(nextVal, 2);
+                calcInfusion();
+              }
+            });
+          });
+          if (byId('inf-copy-btn')) byId('inf-copy-btn').addEventListener('click', function () { copyText(state.lastInfOrder); });
+
+          // Tools bindings
+          if (byId('tools-height')) byId('tools-height').addEventListener('input', function () { calcTools(); calcOral(); });
+          if (byId('tools-scr')) byId('tools-scr').addEventListener('input', calcTools);
+          if (byId('scr-unit-umol')) {
+            byId('scr-unit-umol').addEventListener('click', function () {
+              if (state.scrUnit !== 'umol') {
+                var el = byId('tools-scr');
+                if (el && safeNum(el.value, 0) > 0) el.value = fmt(safeNum(el.value, 0) * 88.4, 0);
+                state.scrUnit = 'umol';
+                byId('scr-unit-umol').classList.add('active');
+                byId('scr-unit-mgdl').classList.remove('active');
+                calcTools();
+              }
+            });
+          }
+          if (byId('scr-unit-mgdl')) {
+            byId('scr-unit-mgdl').addEventListener('click', function () {
+              if (state.scrUnit !== 'mgdl') {
+                var el = byId('tools-scr');
+                if (el && safeNum(el.value, 0) > 0) el.value = fmt(safeNum(el.value, 0) / 88.4, 2);
+                state.scrUnit = 'mgdl';
+                byId('scr-unit-mgdl').classList.add('active');
+                byId('scr-unit-umol').classList.remove('active');
+                calcTools();
+              }
+            });
+          }
+
+          // Save modal bindings
+          var openSave = function (cat) {
+            state.saveCat = cat;
+            var inp = byId('save-name-input');
+            if (inp) {
+              inp.value = cat === 'oral' ? (byId('oral-drug-badge').textContent + ' (Tự lưu)') : (cat === 'iv' ? (byId('iv-drug-badge').textContent + ' (Tự lưu)') : 'Bơm tiêm điện (Tự lưu)');
+            }
+            if (byId('save-modal')) byId('save-modal').classList.remove('hidden');
+          };
+          if (byId('oral-save-btn')) byId('oral-save-btn').addEventListener('click', function () { openSave('oral'); });
+          if (byId('iv-save-btn')) byId('iv-save-btn').addEventListener('click', function () { openSave('iv'); });
+          if (byId('inf-save-btn')) byId('inf-save-btn').addEventListener('click', function () { openSave('infusion'); });
+          if (byId('save-modal-close')) byId('save-modal-close').addEventListener('click', function () { byId('save-modal').classList.add('hidden'); });
+          if (byId('save-modal-cancel')) byId('save-modal-cancel').addEventListener('click', function () { byId('save-modal').classList.add('hidden'); });
+          if (byId('save-modal-confirm')) {
+            byId('save-modal-confirm').addEventListener('click', function () {
+              var name = byId('save-name-input') ? byId('save-name-input').value.trim() : '';
+              if (!name) return showToast('Vui lòng nhập tên thuốc');
+              var rec = { id: 'c_' + Date.now(), cat: state.saveCat, name: name };
+              if (state.saveCat === 'oral') {
+                rec.dose = safeNum(byId('oral-dose').value, 15);
+                rec.unit = byId('oral-unit').value;
+                rec.freq = state.oralFreq;
+                rec.maxSingle = safeNum(byId('oral-max-single').value, 0);
+                rec.maxDaily = safeNum(byId('oral-max-daily').value, 0);
+                rec.form = state.oralForm;
+                rec.liqMg = safeNum(byId('oral-liq-mg').value, 120);
+                rec.liqMl = safeNum(byId('oral-liq-ml').value, 5);
+                rec.tabMg = safeNum(byId('oral-tab-mg').value, 40);
+                rec.frac = byId('oral-frac-tabs').value || '1/4';
+              } else if (state.saveCat === 'iv') {
+                rec.dose = safeNum(byId('iv-dose').value, 50);
+                rec.unit = byId('iv-unit').value;
+                rec.freq = state.ivFreq;
+                rec.stockMg = safeNum(byId('iv-stock-mg').value, 1000);
+                rec.stockMl = safeNum(byId('iv-stock-ml').value, 10);
+                rec.solvent = byId('iv-solvent').value;
+                rec.mode = state.ivMode;
+                rec.diluteMl = safeNum(byId('iv-dilute-ml').value, 20);
+                rec.maxConc = safeNum(byId('iv-max-conc').value, 40);
+                rec.duration = safeNum(byId('iv-duration').value, 30);
+                rec.dropFactor = parseInt(byId('iv-drop-factor').value, 10) || 20;
+              } else {
+                rec.syringe = safeNum(byId('inf-syringe').value, 50);
+                rec.totalDrug = safeNum(byId('inf-total-drug').value, 60);
+                rec.drugUnit = byId('inf-drug-unit').value;
+                rec.stockConc = safeNum(byId('inf-stock-conc').value, 40);
+                rec.stockUnit = byId('inf-stock-unit').value;
+                rec.dose = safeNum(byId('inf-dose').value, 5);
+                rec.doseUnit = byId('inf-dose-unit').value;
+              }
+              var list = getSavedLibrary();
+              list.unshift(rec);
+              setSavedLibrary(list);
+              populatePresets();
+              renderLibrary();
+              byId('save-modal').classList.add('hidden');
+              showToast('✓ Đã lưu vào kho thuốc!');
+            });
+          }
+
+          if (byId('lib-reset-btn')) {
+            byId('lib-reset-btn').addEventListener('click', function () {
+              setSavedLibrary([]);
+              populatePresets();
+              renderLibrary();
+              showToast('Đã khôi phục danh mục mẫu');
+            });
+          }
+        } catch (err) {
+          console.error('bindEvents error:', err);
+        }
+      }
+
+      /* =================================================================
+         INITIALIZATION (TAB SWITCHING ALWAYS REGISTERED FIRST)
+         ================================================================= */
+      function initApp() {
+        // 1. Register tab navigation FIRST so nothing can block it
+        bindTabNavigation();
+
+        // 2. Bind interactive controls & load presets
+        bindEvents();
+        populatePresets();
+        renderLibrary();
+
+        // 3. Initial calculations (each isolated in try/catch)
+        calcTools();
+        applyOralPreset('o_para');
+        applyIvPreset('i_ceft');
+        applyInfPreset('f_dopa');
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
